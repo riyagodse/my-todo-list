@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My To-Do List</title>
+
+  <style>
+    /* =========================================
+       1. Color Palette & Reusable Variables
+       Change these values to re-theme the app!
+    ========================================= */
+    :root {
+      --bg-gradient-start: #eef2ff;
+      --bg-gradient-end: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --success: #10b981;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+    }
+
+    /* =========================================
+       2. Base Reset & Page Layout
+    ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      min-height: 100vh;
+      min-height: 100dvh; /* Better height on mobile browsers */
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+      line-height: 1.5;
+    }
+
+    /* Main centered card */
+    .todo-app {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 24px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    /* =========================================
+       3. Header Section
+    ========================================= */
+    .app-header {
+      margin-bottom: 22px;
+    }
+
+    .app-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .app-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================
+       4. Input Form (Text Box + Add Button)
+    ========================================= */
+    .task-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .task-input {
+      flex: 1;
+      min-width: 0; /* Prevents overflow on small screens */
+      padding: 13px 16px;
+      font-size: 1rem; /* 16px stops mobile browsers from zooming in */
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #f8fafc;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .task-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .task-input:focus {
+      background-color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .add-btn {
+      padding: 13px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .add-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .add-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.25);
+    }
+
+    /* =========================================
+       5. Task Summary Bar
+    ========================================= */
+    .task-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* =========================================
+       6. Task List & Individual Task Items
+    ========================================= */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      animation: slideIn 0.2s ease;
+    }
+
+    /* Subtle entrance animation for new tasks */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .task-item:hover {
+      border-color: #cbd5e1;
+      background-color: #ffffff;
+    }
+
+    /* Accessible label wraps the checkbox + text so clicking text also toggles it */
+    .task-label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    /* Custom-styled checkbox */
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .task-checkbox::after {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border-left: 2.2px solid #ffffff;
+      border-bottom: 2.2px solid #ffffff;
+      transform: rotate(-45deg) scale(0);
+      margin-top: -2px;
+      transition: transform 0.15s ease;
+    }
+
+    .task-checkbox:checked {
+      background-color: var(--success);
+      border-color: var(--success);
+    }
+
+    .task-checkbox:checked::after {
+      transform: rotate(-45deg) scale(1);
+    }
+
+    .task-checkbox:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Task text */
+    .task-text {
+      font-size: 0.98rem;
+      color: var(--text-main);
+      word-break: break-word; /* Prevents long words from breaking layout */
+      transition: color 0.2s ease;
+    }
+
+    /* Strikethrough style applied when a task is completed */
+    .task-item.completed {
+      background-color: #f8fafc;
+      opacity: 0.78;
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Delete button */
+    .delete-btn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 8px;
+      background-color: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .delete-btn:hover {
+      color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    .delete-btn:focus-visible {
+      outline: none;
+      color: var(--danger);
+      background-color: var(--danger-soft);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    /* =========================================
+       7. Empty State Message
+    ========================================= */
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px 24px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .empty-state-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Utility class to hide elements */
+    .hidden {
+      display: none;
+    }
+
+    /* =========================================
+       8. Mobile Responsive Adjustments
+    ========================================= */
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .todo-app {
+        padding: 22px 16px 18px;
+        border-radius: 16px;
+      }
+
+      .app-title {
+        font-size: 1.5rem;
+      }
+
+      .task-form {
+        gap: 8px;
+      }
+
+      .add-btn {
+        padding: 13px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main App Container -->
+  <main class="todo-app">
+    <!-- App Title & Subtitle -->
+    <header class="app-header">
+      <h1 class="app-title">My To-Do List</h1>
+      <p class="app-subtitle">Keep track of your daily tasks. Saved automatically.</p>
+    </header>
+
+    <!-- Form lets users add a task by clicking "Add" OR pressing Enter -->
+    <form class="task-form" id="taskForm" autocomplete="off">
+      <input
+        type="text"
+        class="task-input"
+        id="taskInput"
+        placeholder="What needs to be done?"
+        aria-label="New task"
+        maxlength="120"
+      />
+      <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <!-- Shows how many tasks are left and completed -->
+    <div class="task-stats">
+      <span id="remainingCount">0 tasks left</span>
+      <span id="completedCount">0 completed</span>
+    </div>
+
+    <!-- Tasks will be inserted into this list by JavaScript -->
+    <ul class="task-list" id="taskList" aria-live="polite"></ul>
+
+    <!-- Shown only when there are no tasks -->
+    <div class="empty-state" id="emptyState">
+      <span class="empty-state-icon" aria-hidden="true">&#10003;</span>
+      <p>No tasks yet. Add your first task above!</p>
+    </div>
+  </main>
+
+  <script>
+    // =========================================
+    // 1. Grab references to HTML elements
+    // =========================================
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const emptyState = document.getElementById("emptyState");
+    const remainingCount = document.getElementById("remainingCount");
+    const completedCount = document.getElementById("completedCount");
+
+    // Key name used to store our tasks in the browser's localStorage
+    const STORAGE_KEY = "my_todo_list_tasks";
+
+    // Our main array of task objects: { id, text, completed }
+    let tasks = loadTasks();
+
+    // =========================================
+    // 2. LocalStorage Helper Functions
+    // =========================================
+
+    // Reads saved tasks from localStorage (returns an empty array if none exist)
+    function loadTasks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (error) {
+        console.error("Could not load tasks from localStorage:", error);
+        return [];
+      }
+    }
+
+    // Saves the current tasks array as a JSON string in localStorage
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (error) {
+        console.error("Could not save tasks to localStorage:", error);
+      }
+    }
+
+    // =========================================
+    // 3. Task Actions (Add, Toggle, Delete)
+    // =========================================
+
+    // Adds a new task to the top of the list
+    function addTask(text) {
+      const cleanText = text.trim();
+
+      // Do nothing if the input is empty or only spaces
+      if (!cleanText) return;
+
+      const newTask = {
+        id: Date.now().toString(), // Simple unique ID using timestamp
+        text: cleanText,
+        completed: false
+      };
+
+      tasks.unshift(newTask); // Add to the beginning of the array
+      saveTasks();
+      renderTasks();
+    }
+
+    // Marks a task as completed or incomplete
+    function toggleTask(taskId) {
+      tasks = tasks.map((task) =>
+        task.id === taskId
+          ? { ...task, completed: !task.completed }
+          : task
+      );
+
+      saveTasks();
+      renderTasks();
+    }
+
+    // Removes a task permanently
+    function deleteTask(taskId) {
+      tasks = tasks.filter((task) => task.id !== taskId);
+      saveTasks();
+      renderTasks();
+    }
+
+    // =========================================
+    // 4. Render (Draw) Tasks on the Screen
+    // =========================================
+    function renderTasks() {
+      // Clear the current list before re-drawing
+      taskList.innerHTML = "";
+
+      // Toggle the empty state message
+      emptyState.classList.toggle("hidden", tasks.length > 0);
+
+      // Build an <li> element for each task
+      tasks.forEach((task) => {
+        const listItem = document.createElement("li");
+        listItem.className = "task-item";
+        if (task.completed) {
+          listItem.classList.add("completed");
+        }
+
+        // Wrapper label holds both the checkbox and the task text
+        const label = document.createElement("label");
+        label.className = "task-label";
+
+        // Checkbox input
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        // Task text (using textContent keeps user input safe from HTML injection)
+        const textSpan = document.createElement("span");
+        textSpan.className = "task-text";
+        textSpan.textContent = task.text;
+
+        label.appendChild(checkbox);
+        label.appendChild(textSpan);
+
+        // Delete button with a clean trash icon
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.setAttribute("aria-label", `Delete "${task.text}"`);
+        deleteBtn.title = "Delete task";
+        deleteBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        `;
+        deleteBtn.addEventListener("click", () => deleteTask(task.id));
+
+        // Assemble and add the task row to the list
+        listItem.appendChild(label);
+        listItem.appendChild(deleteBtn);
+        taskList.appendChild(listItem);
+      });
+
+      // Update the summary counters
+      updateCounts();
+    }
+
+    // Updates the "tasks left" and "completed" labels
+    function updateCounts() {
+      const done = tasks.filter((task) => task.completed).length;
+      const left = tasks.length - done;
+
+      remainingCount.textContent = `${left} ${left === 1 ? "task" : "tasks"} left`;
+      completedCount.textContent = `${done} completed`;
+    }
+
+    // =========================================
+    // 5. Event Listeners & Initial Load
+    // =========================================
+
+    // Handle form submission (Add button click or Enter key)
+    taskForm.addEventListener("submit", (event) => {
+      event.preventDefault(); // Prevent page refresh
+      addTask(taskInput.value);
+      taskInput.value = "";   // Clear the input box
+      taskInput.focus();      // Put cursor back in input for fast typing
+    });
+
+    // Draw saved tasks when the page first loads
+    renderTasks();
+  </script>
+</body>
+</html>
+--
